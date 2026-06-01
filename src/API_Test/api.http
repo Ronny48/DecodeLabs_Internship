@@ -1,0 +1,66 @@
+### Test if server is active
+GET  http://localhost:5000/ 
+
+### Get All Books
+GET http://localhost:5000/api/books
+
+### Get a particular Book
+GET http://localhost:5000/api/books/3
+
+### Add a new Book
+POST http://localhost:5000/api/books
+Content-Type: application/json
+
+{
+  "title": "Pragmatic Programming",
+  "author": "Sommervile",
+  "description": "A Handbook of Agile Software Craftsmanship"
+}
+
+### Add a Book linked to a User
+POST http://localhost:5000/api/books
+Content-Type: application/json
+
+{
+  "title": "Linked User Book",
+  "author": "Test User",
+  "description": "A book linked to an existing user.",
+  "userId": 2
+}
+
+### Update a Book
+PUT http://localhost:5000/api/books/2
+Content-Type: application/json
+
+{
+  "title": "Updated Title",
+  "author": "Updated Author",
+  "description": "Updated Description"
+}
+
+### delete a Book
+DELETE http://localhost:5000/api/books/3
+
+### Get All Users
+GET http://localhost:5000/api/users
+
+### Add a new User
+POST http://localhost:5000/api/users
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "name": "Test User"
+}
+
+### Update a User
+PUT http://localhost:5000/api/users/1
+Content-Type: application/json
+
+{
+  "email": "updateduser@example.com",
+  "name": "Updated User"
+}
+
+### delete a User
+DELETE http://localhost:5000/api/users/1
