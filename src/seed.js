@@ -1,3 +1,19 @@
+import argon2 from "argon2";
+import { prisma } from "../src/config/prisma.js";
+
+async function main() {
+  await prisma.user.create({
+    data: {
+      name: "Super Admin",
+      email: "admin@example.com",
+      hashedPassword: await argon2.hash("admin123", 10),
+      role: "ADMIN",
+    },
+  });
+}
+
+main();
+
 const books = [
   {
     id: 1,

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { protectedRoute } from "../Middleware/authMiddleware.js";
 import {
   getBooks,
   getBook,
@@ -9,14 +10,14 @@ import {
 
 const books = Router();
 
-books.get("/", getBooks);
+books.get("/", protectedRoute, getBooks);
 
-books.get("/:id", getBook);
+books.get("/:id", protectedRoute, getBook);
 
-books.post("/", addBook);
+books.post("/", protectedRoute, addBook);
 
-books.put("/:id", updateBook);
+books.put("/:id", protectedRoute, updateBook);
 
-books.delete("/:id", deleteBook);
+books.delete("/:id", protectedRoute, deleteBook);
 
 export default books;

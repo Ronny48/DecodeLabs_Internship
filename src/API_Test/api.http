@@ -5,15 +5,15 @@ GET  http://localhost:5000/
 GET http://localhost:5000/api/books
 
 ### Get a particular Book
-GET http://localhost:5000/api/books/3
+GET http://localhost:5000/api/books/11
 
 ### Add a new Book
 POST http://localhost:5000/api/books
 Content-Type: application/json
 
 {
-  "title": "Pragmatic Programming",
-  "author": "Sommervile",
+  "title": "Clean Architecture",
+  "author": "John Doe",
   "description": "A Handbook of Agile Software Craftsmanship"
 }
 
@@ -22,45 +22,47 @@ POST http://localhost:5000/api/books
 Content-Type: application/json
 
 {
-  "title": "Linked User Book",
-  "author": "Test User",
+  "title": "Distributed Systems",
+  "author": "P99 latency",
   "description": "A book linked to an existing user.",
   "userId": 2
 }
 
 ### Update a Book
-PUT http://localhost:5000/api/books/2
+PUT http://localhost:5000/api/books/13
 Content-Type: application/json
 
 {
-  "title": "Updated Title",
-  "author": "Updated Author",
+  "title": "Clean code",
+  "author": "Robert C. Martin",
   "description": "Updated Description"
 }
 
 ### delete a Book
-DELETE http://localhost:5000/api/books/3
+DELETE http://localhost:5000/api/books/13
 
 ### Get All Users
 GET http://localhost:5000/api/users
 
+
 ### Add a new User
-POST http://localhost:5000/api/users
+POST http://localhost:5000/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "testuser@example.com",
-  "name": "Test User"
+  "email": "joshuser@example.com",
+  "name": "John User",
+  "password": "qwertyqwerty"
 }
 
 ### Update a User
-PUT http://localhost:5000/api/users/1
+PUT http://localhost:5000/api/users/5
 Content-Type: application/json
 
 {
-  "email": "updateduser@example.com",
-  "name": "Updated User"
+  "email": "johnuser@example.com",
+  "name": "John Chris"
 }
 
 ### delete a User
-DELETE http://localhost:5000/api/users/1
+DELETE http://localhost:5000/api/users/5

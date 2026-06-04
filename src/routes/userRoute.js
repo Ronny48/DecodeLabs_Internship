@@ -1,19 +1,17 @@
 import { Router } from "express";
+import { protectedRoute, authorize } from "../Middleware/authMiddleware.js";
 import {
   getUsers,
-  addUser,
   updateUser,
   deleteUser,
 } from "../controllers/userController.js";
 
 const users = Router();
 
-users.get("/", getUsers);
+users.get("/", protectedRoute, authorize("ADMIN"), getUsers);
 
-users.post("/", addUser);
+users.put("/:id", protectedRoute, updateUser);
 
-users.put("/:id", updateUser);
-
-users.delete("/:id", deleteUser);
+users.delete("/:id", protectedRoute, deleteUser);
 
 export default users;

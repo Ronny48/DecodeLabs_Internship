@@ -1,25 +1,50 @@
-# DecodeLabs Internship API
+# DecodeLabs Backend Project 3
 
-A small Express.js + Prisma API for managing books and users with a PostgreSQL database.
+Secure Authentication System built with Express, Prisma, PostgreSQL, Argon2 password hashing, and JWT-protected routes.
 
-## Key Features
+This project manages books and users, but the current milestone focuses on authentication security: users register with hashed passwords, log in to receive a JWT, and use that token to access protected API routes.
 
+## Features
+
+- User registration with Argon2 password hashing
+- User login with JWT generation
+- Protected routes using `Authorization: Bearer <token>`
+- Role-based authorization for admin-only user listing
 - CRUD operations for books
-- CRUD operations for users
-- PostgreSQL data storage using Prisma Client
-- JSON request parsing with Express
-- Environment-based configuration via `.env`
+- User update and delete routes
+- PostgreSQL database access through Prisma Client
+- Environment-based configuration with `dotenv`
+
+## Tech Stack
+
+- Node.js
+- Express
+- Prisma
+- PostgreSQL
+- Argon2
+- JSON Web Token
 
 ## Project Structure
 
-- `src/server.js` — configures Express, loads routes, and starts the server
-- `src/routes/bookRoute.js` — book API routes
-- `src/routes/userRoute.js` — user API routes
-- `src/controllers/booksController.js` — book controller logic and Prisma queries
-- `src/controllers/userController.js` — user controller logic and Prisma queries
-- `src/config/prisma.js` — Prisma client configuration
-- `prisma/schema.prisma` — database schema and Prisma model definitions
-- `src/API_Test/api.http` — example HTTP requests for manual API testing
+```text
+src/
+  server.js                  Express app setup and route mounting
+  config/prisma.js           Prisma client configuration
+  controllers/
+    authController.js        Register and login logic
+    booksController.js       Book CRUD logic
+    userController.js        User controller logic
+  Middleware/
+    authMiddleware.js        JWT protection and role authorization
+  routes/
+    authRoute.js             Auth routes
+    bookRoute.js             Protected book routes
+    userRoute.js             Protected user routes
+  API_Test/api.http          Manual API request examples
+prisma/
+  schema.prisma              Prisma database schema
+  migrations/                Database migrations
+```
 
 ## Prerequisites
 
@@ -29,128 +54,148 @@ A small Express.js + Prisma API for managing books and users with a PostgreSQL d
 
 ## Setup
 
-1. Install dependencies
+1. Install dependencies:
 
 ```bash
 npm install
 ```
 
-2. Copy the example environment file
+2. Create your environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-3. Update `.env` with your PostgreSQL connection string
+On Windows PowerShell:
 
-```env
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+```powershell
+Copy-Item .env.example .env
 ```
 
-4. Generate Prisma client files
+3. Update `.env`:
+
+```env
+PORT=5000
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
+JWT_SECRET="replace_with_a_long_random_secret"
+EXPIRATION_TIME="1h"
+```
+
+4. Generate the Prisma client:
 
 ```bash
 npx prisma generate
 ```
 
-5. Run database migrations (first time setup)
+5. Run database migrations:
 
 ```bash
 npx prisma migrate deploy
 ```
 
-> For development, you can also use `npx prisma migrate dev` if you want Prisma to create and apply migrations locally.
+For local development, you can use:
+
+```bash
+npx prisma migrate dev
+```
 
 ## Running the App
 
-Start the server in production mode:
-
-```bash
-npm start
-```
-
-Start the server in development mode with automatic reload:
+Development mode:
 
 ```bash
 npm run dev
 ```
 
-By default, the server listens on port `5000`. To use a different port:
+Production mode:
 
 ```bash
-PORT=8080 npm start
+npm start
 ```
+
+The API runs on `http://localhost:5000` by default.
+
+## Authentication Flow
+
+1. Register a user with `POST /api/auth/register`.
+2. Log in with `POST /api/auth/login`.
+3. Copy the returned `token`.
+4. Send protected requests with this header:
+
+```http
+Authorization: Bearer YOUR_TOKEN_HERE
+```
+
+Protected routes return `401 Unauthorized` when the token is missing, invalid, or expired.
 
 ## API Endpoints
 
 ### Root
 
-- `GET /`
-  - Response: welcome message
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/` | No | API welcome route |
+
+### Auth
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | No | Create a user with a hashed password |
+| POST | `/api/auth/login` | No | Log in and receive a JWT |
 
 ### Books
 
-- `GET /api/books`
-  - Returns all books
-- `GET /api/books/:id`
-  - Returns a single book by ID
-- `POST /api/books`
-  - Creates a new book
-- `PUT /api/books/:id`
-  - Updates an existing book
-- `DELETE /api/books/:id`
-  - Deletes a book
+All book routes require a valid JWT.
 
-#### Book request body
-
-```json
-{
-  "title": "Clean Code",
-  "author": "Robert C. Martin",
-  "description": "A Handbook of Agile Software Craftsmanship",
-  "userId": 1
-}
-```
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/api/books` | JWT | List all books |
+| GET | `/api/books/:id` | JWT | Get one book |
+| POST | `/api/books` | JWT | Create a book |
+| PUT | `/api/books/:id` | JWT | Update a book |
+| DELETE | `/api/books/:id` | JWT | Delete a book |
 
 ### Users
 
-- `GET /api/users`
-  - Returns all users
-- `POST /api/users`
-  - Creates a new user
-- `PUT /api/users/:id`
-  - Updates an existing user
-- `DELETE /api/users/:id`
-  - Deletes a user
-
-#### User request body
-
-```json
-{
-  "email": "alice@example.com",
-  "name": "Alice"
-}
-```
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/api/users` | JWT + ADMIN | List all users |
+| PUT | `/api/users/:id` | JWT | Update a user |
+| DELETE | `/api/users/:id` | JWT | Delete a user |
 
 ## Example Requests
 
-List all books:
+### Register
 
 ```http
-GET http://localhost:5000/api/books
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "name": "John User",
+  "password": "qwertyqwerty"
+}
 ```
 
-Get a book by ID:
+### Login
 
 ```http
-GET http://localhost:5000/api/books/1
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "qwertyqwerty"
+}
 ```
 
-Create a new book:
+### Create a Book
 
 ```http
 POST http://localhost:5000/api/books
 Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN_HERE
 
 {
   "title": "Clean Code",
@@ -159,27 +204,54 @@ Content-Type: application/json
 }
 ```
 
-Create a new user:
+### Get All Books
 
 ```http
-POST http://localhost:5000/api/users
-Content-Type: application/json
-
-{
-  "email": "alice@example.com",
-  "name": "Alice"
-}
+GET http://localhost:5000/api/books
+Authorization: Bearer YOUR_TOKEN_HERE
 ```
 
-## Notes
+### Get All Users as Admin
 
-- The API uses Prisma Client to interact with a PostgreSQL database.
-- Book entries may include an optional `userId` to associate a book with a user.
-- The generated Prisma client is stored under `src/generated/prisma`.
-- If you add new Prisma models or update the schema, run `npx prisma generate` again.
+```http
+GET http://localhost:5000/api/users
+Authorization: Bearer ADMIN_TOKEN_HERE
+```
+
+## Database Models
+
+### User
+
+- `id`
+- `createdAt`
+- `email`
+- `hashedPassword`
+- `name`
+- `role`
+
+### Book
+
+- `id`
+- `title`
+- `author`
+- `description`
+- `userId`
+- `createdAt`
+
+## Security Notes
+
+- Passwords are hashed with Argon2 before being saved.
+- Login compares the submitted password against the stored hash.
+- JWTs are signed with `JWT_SECRET`.
+- Protected routes require the `Bearer` token format.
+- Auth responses do not return `hashedPassword`.
+- Admin-only routes use the user's `role` field.
 
 ## Available Scripts
 
-- `npm start` — start the server
-- `npm run dev` — start the server with `nodemon`
-- `npm test` — placeholder test script
+| Script | Description |
+| --- | --- |
+| `npm start` | Start the server |
+| `npm run dev` | Start the server with Nodemon |
+| `npm test` | Placeholder test script |
+

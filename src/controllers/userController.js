@@ -1,39 +1,5 @@
 import { prisma } from "../config/prisma.js";
 
-export const addUser = async (req, res) => {
-  try {
-    const { email, name } = req.body;
-    if (!email?.trim() || !name?.trim()) {
-      return res
-        .status(400)
-        .json({ message: "All fields are required", data: null });
-    }
-    const existingUser = await prisma.user.findFirst({
-      where: { email: email.trim() },
-    });
-    if (existingUser) {
-      return res
-        .status(409)
-        .json({ message: "User already exists", data: null });
-    }
-    const newUser = await prisma.user.create({
-      data: { email, name },
-    });
-    return res.status(201).json({
-      message: "User added",
-      data: {
-        ...newUser,
-        id: newUser.id.toString(),
-      },
-    });
-  } catch (error) {
-    console.error(error);
-    return res
-      .status(500)
-      .json({ message: "Internal server error", data: null });
-  }
-};
-
 export const getUsers = async (req, res) => {
   try {
     const users = await prisma.user.findMany();

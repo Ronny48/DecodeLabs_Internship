@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import books from "./routes/bookRoute.js";
 import users from "./routes/userRoute.js";
+import auth from "./routes/authRoute.js";
 
 dotenv.config();
 
@@ -14,6 +15,7 @@ app.get("/", (req, res) => {
   res.status(200).json({ message: "Welcome to the API" });
 });
 
+app.use("/api/auth", auth);
 app.use("/api/books", books);
 app.use("/api/users", users);
 
